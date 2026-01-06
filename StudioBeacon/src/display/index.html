@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudioBeacon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="display.css">
+</head>
+
+<body>
+    <!-- Particle background -->
+    <canvas id="particles"></canvas>
+
+    <!-- Noise texture overlay -->
+    <div class="noise-overlay"></div>
+
+    <!-- Window Controls (Top Right) -->
+    <div class="window-controls">
+        <button id="btn-minimize-taskbar" title="Minimize to Taskbar">_</button>
+        <button id="btn-minimize-tray" title="Minimize to Tray">◎</button>
+        <button id="btn-fullscreen" title="Toggle Fullscreen">⛶</button>
+        <button id="btn-settings" title="Settings">⚙</button>
+        <button id="btn-quit" title="Quit">✕</button>
+    </div>
+
+    <!-- Main display container -->
+    <div class="display-container">
+        <!-- Status indicator (large circle with glow) -->
+        <div class="status-indicator" id="statusIndicator">
+            <div class="status-ring"></div>
+            <div class="status-core"></div>
+            <div class="status-pulse"></div>
+        </div>
+
+        <!-- Main status text -->
+        <h1 class="status-text" id="statusText">STANDBY</h1>
+
+        <!-- Status subtitle/description -->
+        <p class="status-subtitle" id="statusSubtitle">Awaiting session</p>
+
+        <!-- Metadata panel -->
+        <div class="metadata-panel" id="metadataPanel">
+            <div class="metadata-row" id="projectRow">
+                <span class="metadata-label">PROJECT</span>
+                <span class="metadata-value" id="projectName">No Project</span>
+            </div>
+            <div class="metadata-row" id="timecodeRow">
+                <span class="metadata-label">TIMECODE</span>
+                <span class="metadata-value mono" id="timecode">00:00:00:00</span>
+            </div>
+            <div class="metadata-row" id="barsBeatsRow">
+                <span class="metadata-label">POSITION</span>
+                <span class="metadata-value mono" id="barsBeats">1.1.0</span>
+            </div>
+            <div class="metadata-row" id="regionRow">
+                <span class="metadata-label">REGION</span>
+                <span class="metadata-value" id="regionName">—</span>
+            </div>
+            <div class="metadata-row" id="tempoRow">
+                <span class="metadata-label">TEMPO</span>
+                <span class="metadata-value" id="tempo">120 BPM</span>
+            </div>
+        </div>
+
+        <!-- Footer info -->
+        <div class="footer-info">
+            <div class="footer-left">
+                <span class="studio-name" id="studioName">Falcon Studios</span>
+            </div>
+            <div class="footer-center">
+                <span class="session-timer" id="sessionTimer">00:00:00</span>
+            </div>
+            <div class="footer-right">
+                <span class="datetime" id="datetime"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings trigger (hidden, activated by keyboard) -->
+    <!-- Command Bar (Footer) -->
+    <div class="settings-hint" id="settingsHint">
+        <div class="cmd-group">
+            <div class="cmd-item" title="Open Settings"><span class="cmd-key">S</span> Settings</div>
+            <div class="cmd-item" title="Toggle Fullscreen"><span class="cmd-key">F</span> Fullscreen</div>
+        </div>
+
+        <div class="cmd-group">
+            <div class="cmd-item"><span class="cmd-key">1</span> On Call</div>
+            <div class="cmd-item"><span class="cmd-key">2</span> Away</div>
+            <div class="cmd-item"><span class="cmd-key">3</span> Monitor</div>
+            <div class="cmd-item"><span class="cmd-key">4</span> Talent</div>
+            <div class="cmd-item"><span class="cmd-key">5</span> End</div>
+            <div class="cmd-item"><span class="cmd-key">6</span> Custom</div>
+        </div>
+
+        <div class="cmd-group">
+            <div class="cmd-item" title="Clear Status"><span class="cmd-key">ESC</span> Clear</div>
+        </div>
+    </div>
+
+    <script src="display.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,711 @@
+/* ==========================================================================
+   StudioBeacon - Newfront-Inspired Display Styling
+   Modern, premium aesthetic with glassmorphism and subtle animations
+   ========================================================================== */
+
+:root {
+    /* Core Colors - Newfront Inspired */
+    --bg-primary: #0d0d12;
+    --bg-secondary: #16161f;
+    --bg-card: rgba(26, 26, 38, 0.7);
+
+    /* Accent Colors */
+    --accent-punch: #FF4D6D;
+    --accent-mint: #4DEDAB;
+    --accent-amber: #FFB84D;
+    --accent-muted: #8B8BA3;
+    --accent-slate: #2D2D3A;
+
+    /* Text Colors */
+    --text-primary: #FFFFFF;
+    --text-secondary: #8B8BA3;
+    --text-tertiary: #4A4A5A;
+
+    /* Status Colors */
+    --status-recording: #FF4D6D;
+    --status-playing: #4DEDAB;
+    --status-comping: #FFB84D;
+    --status-paused: #8B8BA3;
+    --status-stopped: #2D2D3A;
+
+    /* Effects */
+    --glow-intensity: 0.8;
+    --animation-speed: 1;
+
+    /* Typography */
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'SF Mono', 'Fira Code', monospace;
+
+    /* Sizing */
+    --status-size: 140px;
+    --metadata-size: 28px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-primary);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    cursor: none;
+    user-select: none;
+}
+
+/* Noise Texture Overlay */
+.noise-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.03;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* Particle Canvas */
+#particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Main Display Container */
+.display-container {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+}
+
+/* ==========================================================================
+   Status Indicator - Large Glowing Circle
+   ========================================================================== */
+
+.status-indicator {
+    position: relative;
+    width: 200px;
+    height: 200px;
+    margin-bottom: 50px;
+}
+
+.status-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid var(--status-stopped);
+    opacity: 0.5;
+    transition: all 0.5s ease;
+}
+
+.status-core {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%,
+            var(--status-stopped) 0%,
+            rgba(45, 45, 58, 0.5) 100%);
+    box-shadow:
+        0 0 60px rgba(45, 45, 58, 0.3),
+        inset 0 0 30px rgba(0, 0, 0, 0.3);
+    transition: all 0.5s ease;
+}
+
+.status-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: transparent;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+/* Recording State - Pulsing Red */
+.status-indicator.recording .status-ring {
+    border-color: var(--status-recording);
+    animation: ring-pulse-recording 2s ease-in-out infinite;
+}
+
+.status-indicator.recording .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #ff6b8a 0%,
+            var(--status-recording) 50%,
+            #cc3d57 100%);
+    box-shadow:
+        0 0 80px rgba(255, 77, 109, calc(0.6 * var(--glow-intensity))),
+        0 0 120px rgba(255, 77, 109, calc(0.4 * var(--glow-intensity))),
+        0 0 160px rgba(255, 77, 109, calc(0.2 * var(--glow-intensity))),
+        inset 0 0 30px rgba(0, 0, 0, 0.2);
+    animation: core-breathe 2s ease-in-out infinite;
+}
+
+.status-indicator.recording .status-pulse {
+    background: var(--status-recording);
+    animation: pulse-expand 2s ease-out infinite;
+}
+
+/* Playing State - Steady Green */
+.status-indicator.playing .status-ring {
+    border-color: var(--status-playing);
+    opacity: 0.6;
+}
+
+.status-indicator.playing .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #7fffc7 0%,
+            var(--status-playing) 50%,
+            #3cb888 100%);
+    box-shadow:
+        0 0 60px rgba(77, 237, 171, calc(0.5 * var(--glow-intensity))),
+        0 0 100px rgba(77, 237, 171, calc(0.3 * var(--glow-intensity))),
+        inset 0 0 30px rgba(0, 0, 0, 0.2);
+    animation: core-subtle-pulse 3s ease-in-out infinite;
+}
+
+/* Comping State - Amber */
+.status-indicator.comping .status-ring {
+    border-color: var(--status-comping);
+    opacity: 0.6;
+}
+
+.status-indicator.comping .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #ffd17f 0%,
+            var(--status-comping) 50%,
+            #cc933d 100%);
+    box-shadow:
+        0 0 60px rgba(255, 184, 77, calc(0.5 * var(--glow-intensity))),
+        0 0 100px rgba(255, 184, 77, calc(0.3 * var(--glow-intensity))),
+        inset 0 0 30px rgba(0, 0, 0, 0.2);
+    animation: core-subtle-pulse 2.5s ease-in-out infinite;
+}
+
+/* Paused State - Muted */
+.status-indicator.paused .status-ring {
+    border-color: var(--status-paused);
+    opacity: 0.4;
+}
+
+.status-indicator.paused .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #a8a8c0 0%,
+            var(--status-paused) 50%,
+            #6b6b82 100%);
+    box-shadow:
+        0 0 40px rgba(139, 139, 163, calc(0.3 * var(--glow-intensity))),
+        inset 0 0 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Stopped/Standby State */
+.status-indicator.stopped .status-ring,
+.status-indicator.standby .status-ring {
+    border-color: var(--status-stopped);
+    opacity: 0.3;
+}
+
+.status-indicator.stopped .status-core,
+.status-indicator.standby .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #3d3d4f 0%,
+            var(--status-stopped) 100%);
+    box-shadow:
+        0 0 20px rgba(45, 45, 58, 0.2),
+        inset 0 0 30px rgba(0, 0, 0, 0.4);
+}
+
+/* Manual Status States */
+.status-indicator.oncall .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #ff8fa3 0%,
+            #e85d75 100%);
+    box-shadow: 0 0 60px rgba(232, 93, 117, 0.5);
+}
+
+.status-indicator.away .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #a8a8c0 0%,
+            #6b6b82 100%);
+}
+
+.status-indicator.monitoring .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #7fc4ff 0%,
+            #4a9edd 100%);
+    box-shadow: 0 0 60px rgba(74, 158, 221, 0.5);
+}
+
+.status-indicator.talentready .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #c4a7ff 0%,
+            #9b7fd9 100%);
+    box-shadow: 0 0 60px rgba(155, 127, 217, 0.5);
+}
+
+.status-indicator.sessionending .status-core {
+    background: radial-gradient(circle at 30% 30%,
+            #ffcc7f 0%,
+            #e6a33d 100%);
+    box-shadow: 0 0 60px rgba(230, 163, 61, 0.5);
+    animation: core-warning-pulse 1s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Status Text
+   ========================================================================== */
+
+.status-text {
+    font-size: var(--status-size);
+    font-weight: 800;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    text-shadow: 0 0 60px rgba(255, 255, 255, 0.1);
+    margin-bottom: 15px;
+    transition: all 0.5s ease;
+}
+
+.status-text.recording {
+    color: var(--status-recording);
+    text-shadow:
+        0 0 40px rgba(255, 77, 109, 0.5),
+        0 0 80px rgba(255, 77, 109, 0.3);
+    animation: text-glow-recording 2s ease-in-out infinite;
+}
+
+.status-text.playing {
+    color: var(--status-playing);
+    text-shadow: 0 0 40px rgba(77, 237, 171, 0.4);
+}
+
+.status-text.comping {
+    color: var(--status-comping);
+    text-shadow: 0 0 40px rgba(255, 184, 77, 0.4);
+}
+
+.status-text.paused {
+    color: var(--status-paused);
+}
+
+.status-subtitle {
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 60px;
+}
+
+/* ==========================================================================
+   Metadata Panel - Glassmorphism Card
+   ========================================================================== */
+
+.metadata-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 30px 50px;
+    display: flex;
+    gap: 50px;
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.metadata-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.metadata-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+}
+
+.metadata-value {
+    font-size: var(--metadata-size);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.metadata-value.mono {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.footer-info {
+    position: absolute;
+    bottom: 40px;
+    left: 60px;
+    right: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer-left,
+.footer-center,
+.footer-right {
+    flex: 1;
+}
+
+.footer-center {
+    text-align: center;
+}
+
+.footer-right {
+    text-align: right;
+}
+
+.studio-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+}
+
+.session-timer {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-tertiary);
+    padding: 8px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+}
+
+.datetime {
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-tertiary);
+}
+
+/* ==========================================================================
+   Settings Hint
+   ========================================================================== */
+
+/* Window Controls */
+.window-controls {
+    position: fixed;
+    top: 25px;
+    right: 30px;
+    display: flex;
+    gap: 12px;
+    z-index: 1000;
+    opacity: 0.7;
+    /* Always visible but slightly dimmed */
+    transition: opacity 0.3s ease;
+}
+
+.window-controls:hover {
+    opacity: 1;
+}
+
+.window-controls button {
+    background: rgba(30, 30, 40, 0.8);
+    /* Darker background */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+    width: 44px;
+    /* Larger targets */
+    height: 44px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.window-controls button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.window-controls button#btn-quit {
+    border-color: rgba(255, 77, 109, 0.3);
+}
+
+.window-controls button#btn-quit:hover {
+    background: rgba(255, 77, 109, 0.2);
+    border-color: #FF4D6D;
+    color: #FF4D6D;
+}
+
+/* ==========================================================================
+   Command Bar (Footer)
+   ========================================================================== */
+
+.settings-hint {
+    position: fixed;
+    /* Fixed to bottom */
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    transform: none;
+    padding: 15px 0;
+    background: linear-gradient(to top, rgba(13, 13, 18, 0.95), rgba(13, 13, 18, 0));
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    opacity: 1;
+    /* Always visible */
+    pointer-events: auto;
+    z-index: 100;
+}
+
+.cmd-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.cmd-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-secondary);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.2s ease;
+}
+
+.cmd-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-primary);
+}
+
+.cmd-key {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+
+@keyframes ring-pulse-recording {
+
+    0%,
+    100% {
+        opacity: 0.3;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+}
+
+@keyframes core-breathe {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.05);
+    }
+}
+
+@keyframes core-subtle-pulse {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.02);
+        opacity: 0.95;
+    }
+}
+
+@keyframes core-warning-pulse {
+
+    0%,
+    100% {
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    50% {
+        transform: translate(-50%, -50%) scale(1.08);
+    }
+}
+
+@keyframes pulse-expand {
+    0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.6;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+@keyframes text-glow-recording {
+
+    0%,
+    100% {
+        text-shadow:
+            0 0 40px rgba(255, 77, 109, 0.5),
+            0 0 80px rgba(255, 77, 109, 0.3);
+    }
+
+    50% {
+        text-shadow:
+            0 0 60px rgba(255, 77, 109, 0.7),
+            0 0 100px rgba(255, 77, 109, 0.5);
+    }
+}
+
+/* Window Controls */
+.window-controls {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 10px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+body:hover .window-controls {
+    opacity: 1;
+}
+
+.window-controls button {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+
+.window-controls button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.window-controls button#btn-quit:hover {
+    background: rgba(255, 77, 109, 0.2);
+    border-color: rgba(255, 77, 109, 0.5);
+    color: #FF4D6D;
+}
+
+/* ==========================================================================
+   Responsive Scaling
+   ========================================================================== */
+
+@media (max-width: 1600px) {
+    :root {
+        --status-size: 100px;
+        --metadata-size: 22px;
+    }
+
+    .status-indicator {
+        width: 160px;
+        height: 160px;
+    }
+
+    .status-core,
+    .status-pulse {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+@media (max-width: 1200px) {
+    :root {
+        --status-size: 72px;
+        --metadata-size: 18px;
+    }
+
+    .status-indicator {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 30px;
+    }
+
+    .status-core,
+    .status-pulse {
+        width: 80px;
+        height: 80px;
+    }
+
+    .metadata-panel {
+        padding: 20px 30px;
+        gap: 30px;
+    }
+}
