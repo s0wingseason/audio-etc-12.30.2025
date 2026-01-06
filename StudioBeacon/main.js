@@ -62,27 +62,37 @@ const defaultSettings = {
     },
     studio: {
         name: 'Falcon Studios',
-        address: '',
         phone: '',
+        website: '',
+        email: '',
+        logoPath: '',
+        logoAlignment: 'bottom-right',
+        logoOpacity: 0.5,
+        engineer: ''
+    },
+    network: {
+        port: 9999
+    }
+};
 
-        let settings = { ...defaultSettings };
+let settings = { ...defaultSettings };
 
-        // Load settings from file
-        function loadSettings() {
-            try {
-                if (!fs.existsSync(CONFIG_DIR)) {
-    fs.mkdirSync(CONFIG_DIR, { recursive: true });
-}
-if (fs.existsSync(CONFIG_FILE)) {
-    const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
-    settings = { ...defaultSettings, ...JSON.parse(data) };
-} else {
-    saveSettings();
-}
+// Load settings from file
+function loadSettings() {
+    try {
+        if (!fs.existsSync(CONFIG_DIR)) {
+            fs.mkdirSync(CONFIG_DIR, { recursive: true });
+        }
+        if (fs.existsSync(CONFIG_FILE)) {
+            const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
+            settings = { ...defaultSettings, ...JSON.parse(data) };
+        } else {
+            saveSettings();
+        }
     } catch (err) {
-    console.error('Error loading settings:', err);
-    settings = { ...defaultSettings };
-}
+        console.error('Error loading settings:', err);
+        settings = { ...defaultSettings };
+    }
 }
 
 // Save settings to file
@@ -303,6 +313,16 @@ function handleVSTMessage(message) {
 ipcMain.handle('get-settings', () => settings);
 ipcMain.handle('get-monitors', () => getMonitors());
 ipcMain.handle('get-state', () => currentState);
+ipcMain.handle('show-open-dialog', async () => {
+    const { dialog } = require('electron');
+    const result = await dialog.showOpenDialog(mainWindow, {
+        properties: ['openFile'],
+        filters: [
+            { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'svg', 'webp'] }
+        ]
+    });
+    return result;
+});
 
 ipcMain.on('save-settings', (event, newSettings) => {
     settings = { ...settings, ...newSettings };

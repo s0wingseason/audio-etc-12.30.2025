@@ -25,6 +25,9 @@ contextBridge.exposeInMainWorld('studioBeacon', {
     closeSettingsSave: () => ipcRenderer.send('close-settings-save'),
     closeSettingsCancel: () => ipcRenderer.send('close-settings-cancel'),
 
+    // Dialogs
+    showOpenDialog: () => ipcRenderer.invoke('show-open-dialog'),
+
     // Event listeners
     onSettingsUpdate: (callback) => {
         ipcRenderer.on('settings-update', (event, settings) => callback(settings));

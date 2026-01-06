@@ -26,73 +26,85 @@ const elements = {
     metadataSize: document.getElementById('metadataSize'),
     metadataSizeValue: document.getElementById('metadataSizeValue'),
 
-    // Default settings (must match main.js)
-    const defaultSettings = {
-        display: {
-            selectedMonitor: 0,
-            fullscreen: true,
-            alwaysOnTop: true
-        },
-        theme: {
-            preset: 'newfront-dark',
-            background: '#0d0d12',
-            accentPrimary: '#FF4D6D',
-            accentSecondary: '#4DEDAB',
-            textPrimary: '#FFFFFF',
-            textSecondary: '#8B8BA3'
-        },
-        typography: {
-            fontFamily: 'Inter',
-            statusSize: 140,
-            metadataSize: 28,
-            fontWeight: 600
-        },
-        effects: {
-            glowIntensity: 0.8,
-            animationSpeed: 1.0,
-            particlesEnabled: true
-        },
-        visibility: {
-            timecode: true,
-            barsBeats: true,
-            projectName: true,
-            regionName: true,
-            tempo: false,
-            dateTime: true,
-            sessionTimer: true
-        },
-        studio: {
-            name: 'Falcon Studios',
-            engineer: ''
-        },
-        network: {
-            port: 9999
-        }
-    };
+    // Actions
+    resetDefaults: document.getElementById('resetDefaults'),
+    saveSettings: document.getElementById('saveSettings')
+};
 
-    /**
-     * Initialize settings panel
-     */
-    async function init() {
-        // Load current settings
-        settings = await window.studioBeacon.getSettings();
+// Default settings (must match main.js)
+const defaultSettings = {
+    display: {
+        selectedMonitor: 0,
+        fullscreen: true,
+        alwaysOnTop: true
+    },
+    theme: {
+        preset: 'newfront-dark',
+        background: '#0d0d12',
+        accentPrimary: '#FF4D6D',
+        accentSecondary: '#4DEDAB',
+        textPrimary: '#FFFFFF',
+        textSecondary: '#8B8BA3'
+    },
+    typography: {
+        fontFamily: 'Inter',
+        statusSize: 140,
+        metadataSize: 28,
+        fontWeight: 600
+    },
+    effects: {
+        glowIntensity: 0.8,
+        animationSpeed: 1.0,
+        particlesEnabled: true
+    },
+    visibility: {
+        timecode: true,
+        barsBeats: true,
+        projectName: true,
+        regionName: true,
+        tempo: false,
+        dateTime: true,
+        sessionTimer: true
+    },
+    studio: {
+        name: 'Falcon Studios',
+        address: '',
+        phone: '',
+        website: '',
+        email: '',
+        logoPath: '',
+        logoAlignment: 'bottom-right',
+        logoOpacity: 0.5,
+        engineer: ''
+    },
+    network: {
+        port: 9999
+    }
+};
 
-// Listen for updates
-window.studioBeacon.onSettingsUpdate((newSettings) => {
-    settings = newSettings;
+/**
+ * Initialize settings panel
+ */
+async function init() {
+    // Load current settings
+    settings = await window.studioBeacon.getSettings();
+
+    // Listen for updates
+    window.studioBeacon.onSettingsUpdate((newSettings) => {
+        settings = newSettings;
+        populateForm();
+    });
+
+    window.studioBeacon.onMonitorsList((monitorList) => {
+        monitors = monitorList;
+        populateMonitors();
+    });
+
+    // Set up event listeners
+    setupEventListeners();
+
+    // Populate form with current settings
     populateForm();
-});
-
-window.studioBeacon.onMonitorsList((monitorList) => {
-    monitors = monitorList;
-    populateMonitors();
-});
-
-// Set up event listeners
-setupEventListeners();
-
-// Populate form with current settings
-populateForm();
 }
 
 /**
@@ -140,30 +152,75 @@ function populateForm() {
     // Visibility
     elements.showProjectName.checked = settings.visibility?.projectName ?? true;
     elements.showTimecode.checked = settings.visibility?.timecode ?? true;
-    metadataSize: parseInt(elements.metadataSize.value),
-        fontWeight: 600
-},
-effects: {
-    glowIntensity: parseInt(elements.glowIntensity.value) / 100,
-        animationSpeed: 1.0,
-            particlesEnabled: elements.particlesToggle.checked
-},
-visibility: {
-    projectName: elements.showProjectName.checked,
-        timecode: elements.showTimecode.checked,
-            barsBeats: elements.showBarsBeats.checked,
-                regionName: elements.showRegionName.checked,
-                    tempo: elements.showTempo.checked,
-                        dateTime: elements.showDateTime.checked,
-                            sessionTimer: elements.showSessionTimer.checked
-},
-studio: {
-    name: elements.studioName.value,
-        engineer: elements.engineerName.value
-},
-network: {
-    port: parseInt(elements.wsPort.value) || 9999
+    elements.showBarsBeats.checked = settings.visibility?.barsBeats ?? true;
+    elements.showRegionName.checked = settings.visibility?.regionName ?? true;
+    elements.showTempo.checked = settings.visibility?.tempo ?? false;
+    elements.showDateTime.checked = settings.visibility?.dateTime ?? true;
+    elements.showSessionTimer.checked = settings.visibility?.sessionTimer ?? true;
+
+    // Studio
+    const studio = settings.studio || defaultSettings.studio;
+    elements.studioName.value = studio.name || '';
+    if (document.getElementById('studioWebsite')) document.getElementById('studioWebsite').value = studio.website || '';
+    if (document.getElementById('studioPhone')) document.getElementById('studioPhone').value = studio.phone || '';
+    if (document.getElementById('logoPath')) document.getElementById('logoPath').value = studio.logoPath || '';
+    if (document.getElementById('logoAlignment')) document.getElementById('logoAlignment').value = studio.logoAlignment || 'bottom-right';
+    if (document.getElementById('logoOpacity')) document.getElementById('logoOpacity').value = studio.logoOpacity || 0.5;
+
+    // Network
+    elements.wsPort.value = settings.network?.port || 9999;
 }
+
+/**
+ * Gather settings from form
+ */
+function gatherSettings() {
+    return {
+        display: {
+            selectedMonitor: parseInt(elements.monitorSelect.value),
+            fullscreen: elements.fullscreenToggle.checked,
+            alwaysOnTop: elements.alwaysOnTopToggle.checked
+        },
+        theme: {
+            preset: 'custom',
+            background: elements.bgColor.value,
+            accentPrimary: elements.accentPrimary.value,
+            accentSecondary: elements.accentSecondary.value,
+            textPrimary: elements.textPrimary.value,
+            textSecondary: elements.textSecondary.value
+        },
+        typography: {
+            fontFamily: elements.fontFamily.value,
+            statusSize: parseInt(elements.statusSize.value),
+            metadataSize: parseInt(elements.metadataSize.value),
+            fontWeight: 600
+        },
+        effects: {
+            glowIntensity: parseInt(elements.glowIntensity.value) / 100,
+            animationSpeed: 1.0,
+            particlesEnabled: elements.particlesToggle.checked
+        },
+        visibility: {
+            projectName: elements.showProjectName.checked,
+            timecode: elements.showTimecode.checked,
+            barsBeats: elements.showBarsBeats.checked,
+            regionName: elements.showRegionName.checked,
+            tempo: elements.showTempo.checked,
+            dateTime: elements.showDateTime.checked,
+            sessionTimer: elements.showSessionTimer.checked
+        },
+        studio: {
+            name: elements.studioName.value,
+            website: document.getElementById('studioWebsite') ? document.getElementById('studioWebsite').value : '',
+            phone: document.getElementById('studioPhone') ? document.getElementById('studioPhone').value : '',
+            logoPath: document.getElementById('logoPath') ? document.getElementById('logoPath').value : '',
+            logoAlignment: document.getElementById('logoAlignment') ? document.getElementById('logoAlignment').value : 'bottom-right',
+            logoOpacity: document.getElementById('logoOpacity') ? parseFloat(document.getElementById('logoOpacity').value) : 0.5,
+            engineer: '' // Preserve specific fields if not in UI
+        },
+        network: {
+            port: parseInt(elements.wsPort.value) || 9999
+        }
     };
 }
 
@@ -171,15 +228,13 @@ network: {
  * Set up event listeners
  */
 function setupEventListeners() {
-    // Range sliders - update value display
+    // Range sliders
     elements.statusSize.addEventListener('input', () => {
         elements.statusSizeValue.textContent = `${elements.statusSize.value}px`;
     });
-
     elements.metadataSize.addEventListener('input', () => {
         elements.metadataSizeValue.textContent = `${elements.metadataSize.value}px`;
     });
-
     elements.glowIntensity.addEventListener('input', () => {
         elements.glowIntensityValue.textContent = `${elements.glowIntensity.value}%`;
     });
@@ -189,6 +244,31 @@ function setupEventListeners() {
         const monitorId = parseInt(elements.monitorSelect.value);
         window.studioBeacon.changeMonitor(monitorId);
     });
+
+    // Logo Handlers
+    const btnSelectLogo = document.getElementById('btnSelectLogo');
+    const btnClearLogo = document.getElementById('btnClearLogo');
+    if (btnSelectLogo) {
+        btnSelectLogo.addEventListener('click', async () => {
+            // Using IPC via preload to show dialog
+            // Note: We need to expose a method for this in preload.js preferably,
+            // or use the existing invoke pattern if exposed.
+            // Assuming window.studioBeacon.showOpenDialog exists (we will add it).
+            if (window.studioBeacon.showOpenDialog) {
+                const result = await window.studioBeacon.showOpenDialog();
+                if (!result.canceled && result.filePaths.length > 0) {
+                    document.getElementById('logoPath').value = result.filePaths[0];
+                }
+            } else {
+                alert('File selection not yet supported in this version.');
+            }
+        });
+    }
+    if (btnClearLogo) {
+        btnClearLogo.addEventListener('click', () => {
+            document.getElementById('logoPath').value = '';
+        });
+    }
 
     // Save button
     elements.saveSettings.addEventListener('click', () => {
@@ -204,7 +284,7 @@ function setupEventListeners() {
         }, 1500);
     });
 
-    // Reset defaults button
+    // Reset defaults
     elements.resetDefaults.addEventListener('click', () => {
         if (confirm('Reset all settings to defaults?')) {
             settings = { ...defaultSettings };

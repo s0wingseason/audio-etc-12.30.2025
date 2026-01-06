@@ -40,7 +40,9 @@ const elements = {
     timecodeRow: document.getElementById('timecodeRow'),
     barsBeatsRow: document.getElementById('barsBeatsRow'),
     regionRow: document.getElementById('regionRow'),
-    tempoRow: document.getElementById('tempoRow')
+    tempoRow: document.getElementById('tempoRow'),
+    // Branding
+    companyLogo: document.getElementById('companyLogo')
 };
 
 // Status configurations
@@ -246,23 +248,21 @@ function applySettings() {
         elements.tempoRow.style.display = settings.visibility.tempo ? 'flex' : 'none';
     }
 
-    // Apply studio info
-    if (settings.studio) {
-        elements.studioName.textContent = settings.studio.name || '';
+    // Apply Company Branding (Logo)
+    if (elements.companyLogo && settings.studio) {
+        if (settings.studio.logoPath) {
+            const cleanPath = settings.studio.logoPath.replace(/\\/g, '/');
+            elements.companyLogo.style.backgroundImage = `url('file://${cleanPath}')`;
+            elements.companyLogo.style.opacity = settings.studio.logoOpacity || 0.5;
 
-        // Handle Logo
-        const logoEl = document.getElementById('companyLogo');
-        if (logoEl && settings.studio.logoPath) {
-            // Fix path for CSS (replace backslashes)
-            const webPath = settings.studio.logoPath.replace(/\\/g, '/');
-            logoEl.style.backgroundImage = `url('file://${webPath}')`;
-            logoEl.style.opacity = settings.studio.logoOpacity || 0.5;
+            // alignments
+            elements.companyLogo.className = 'company-logo'; // Reset
+            const alignment = settings.studio.logoAlignment || 'bottom-right';
+            elements.companyLogo.classList.add(`logo-${alignment}`);
 
-            // Set alignment class
-            logoEl.className = 'company-logo ' + ('logo-' + (settings.studio.logoAlignment || 'bottom-right'));
-            logoEl.style.display = 'block';
-        } else if (logoEl) {
-            logoEl.style.display = 'none';
+            elements.companyLogo.style.display = 'block';
+        } else {
+            elements.companyLogo.style.display = 'none';
         }
     }
 }
@@ -303,8 +303,7 @@ function setupKeyboardControls() {
 
         // Toggle fullscreen with F
         if (key === 'f') {
-            const win = require('@electron/remote').getCurrentWindow();
-            win.setFullScreen(!win.isFullScreen());
+            window.studioBeacon.toggleFullscreen();
         }
     });
 }
