@@ -64,36 +64,25 @@ const defaultSettings = {
         name: 'Falcon Studios',
         address: '',
         phone: '',
-        website: '',
-        email: '',
-        logoPath: '',
-        logoAlignment: 'bottom-right', // center, top-left, top-right, bottom-left, bottom-right
-        logoOpacity: 0.5,
-        engineer: ''
-    },
-    network: {
-        port: 9999
-    }
-};
 
-let settings = { ...defaultSettings };
+        let settings = { ...defaultSettings };
 
-// Load settings from file
-function loadSettings() {
-    try {
-        if (!fs.existsSync(CONFIG_DIR)) {
-            fs.mkdirSync(CONFIG_DIR, { recursive: true });
-        }
-        if (fs.existsSync(CONFIG_FILE)) {
-            const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
-            settings = { ...defaultSettings, ...JSON.parse(data) };
-        } else {
-            saveSettings();
-        }
+        // Load settings from file
+        function loadSettings() {
+            try {
+                if (!fs.existsSync(CONFIG_DIR)) {
+    fs.mkdirSync(CONFIG_DIR, { recursive: true });
+}
+if (fs.existsSync(CONFIG_FILE)) {
+    const data = fs.readFileSync(CONFIG_FILE, 'utf-8');
+    settings = { ...defaultSettings, ...JSON.parse(data) };
+} else {
+    saveSettings();
+}
     } catch (err) {
-        console.error('Error loading settings:', err);
-        settings = { ...defaultSettings };
-    }
+    console.error('Error loading settings:', err);
+    settings = { ...defaultSettings };
+}
 }
 
 // Save settings to file

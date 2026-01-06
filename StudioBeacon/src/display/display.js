@@ -249,6 +249,21 @@ function applySettings() {
     // Apply studio info
     if (settings.studio) {
         elements.studioName.textContent = settings.studio.name || '';
+
+        // Handle Logo
+        const logoEl = document.getElementById('companyLogo');
+        if (logoEl && settings.studio.logoPath) {
+            // Fix path for CSS (replace backslashes)
+            const webPath = settings.studio.logoPath.replace(/\\/g, '/');
+            logoEl.style.backgroundImage = `url('file://${webPath}')`;
+            logoEl.style.opacity = settings.studio.logoOpacity || 0.5;
+
+            // Set alignment class
+            logoEl.className = 'company-logo ' + ('logo-' + (settings.studio.logoAlignment || 'bottom-right'));
+            logoEl.style.display = 'block';
+        } else if (logoEl) {
+            logoEl.style.display = 'none';
+        }
     }
 }
 

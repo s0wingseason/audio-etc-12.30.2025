@@ -218,44 +218,6 @@ local function getMixStatus()
     
     local status = {}
     if solo then table.insert(status, "SOLO ACTIVE") end
-    if masterMute then table.insert(status, "MASTER MUTED") end
-    
-    return table.concat(status, " • ")
-end
-
--- Main update loop
-local function update()
-    if not use_file_fallback and not connected then connect() end
-    
-    local pos = reaper.GetPlayPosition()
-    local projectInfo = getProjectInfo()
-    local armed = getArmedTracks()
-    
-    local state = {
-        type = "full-state",
-        state = {
-            transport = getTransportState(),
-            projectName = projectInfo.projectName,
-            timecode = getTimecode(pos),
-            barsBeats = getBarsBeats(pos),
-            regionName = getCurrentRegion(pos),
-            tempo = projectInfo.tempo,
-            timeSignature = projectInfo.timeSignature,
-            -- New Fields
-            armedTracks = armed,
-            currentTake = getRecordingTakes(),
-            mixStatus = getMixStatus()
-        }
-    }
-    
-    send(state)
-    reaper.defer(update)
-end
-
-local function cleanup()
-    if socket then socket:close() end
-end
-
 reaper.atexit(cleanup)
 connect()
 update()

@@ -83,17 +83,60 @@ body {
     z-index: 0;
 }
 
-/* Main Display Container */
-.display-container {
-    position: relative;
-    z-index: 10;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px;
+/* Company Logo */
+.company-logo {
+    position: fixed;
+    z-index: 5;
+    /* Behind content (10) but above background (0) */
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    transition: all 0.5s ease;
+}
+
+/* Logo Alignments */
+.logo-center {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    height: 60%;
+    background-position: center;
+}
+
+.logo-top-left {
+    top: 40px;
+    left: 40px;
+    width: 150px;
+    height: 80px;
+    background-position: left top;
+}
+
+.logo-top-right {
+    top: 40px;
+    right: 40px;
+    width: 150px;
+    height: 80px;
+    background-position: right top;
+}
+
+.logo-bottom-left {
+    bottom: 40px;
+    left: 40px;
+    width: 150px;
+    height: 80px;
+    background-position: left bottom;
+}
+
+position: relative;
+z-index: 10;
+width: 100%;
+height: 100%;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+padding: 60px;
 }
 
 /* ==========================================================================
